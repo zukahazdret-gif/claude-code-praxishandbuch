@@ -1,0 +1,21 @@
+{
+  "name": "anfrage-triage-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MCP-Server fuer die Anfragen-Triage-Pipeline (Begleitprojekt zu Kapitel 25: Claude Code + MCP + n8n)",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "anfrage-triage-mcp": "src/mcp-server.js"
+  },
+  "scripts": {
+    "start": "node src/mcp-server.js",
+    "context-api": "node src/context-server.js",
+    "smoke": "node src/smoke-test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "review-team",
+  "version": "1.0.0",
+  "description": "Agenten-Team aus Kapitel 28: taegliche Code-Review, Changelog-Pflege und Abhaengigkeitspruefung - mit Hooks als Leitplanken.",
+  "author": { "name": "Claude-Code-Praxishandbuch" },
+  "homepage": "https://github.com/",
+  "license": "MIT"
+}

@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Erzeugte Artefakte (reproduzierbar via run_pipeline.py)
+data/shop.db
+data/bereinigt.csv
+data/doppelte.csv
+data/kennzahlen.json
+data/clean_stats.json
+dashboard.html
+
+# Umgebung
+.env

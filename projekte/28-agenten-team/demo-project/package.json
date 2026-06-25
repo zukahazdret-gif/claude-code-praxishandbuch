@@ -1,0 +1,13 @@
+{
+  "name": "demo-project",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kleines Demo-Zielprojekt, an dem das Agenten-Team aus Kapitel 28 arbeiten kann.",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "license": "MIT"
+}

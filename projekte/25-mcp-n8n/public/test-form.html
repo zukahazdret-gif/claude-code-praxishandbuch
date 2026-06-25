@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Anfrage-Triage – Testformular</title>
+  <style>
+    :root { --bg:#0a0a0c; --fg:#f0ebe0; --accent:#6fbf3a; --muted:#8a8a8a; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:var(--bg); color:var(--fg);
+      font-family:system-ui,-apple-system,"Segoe UI",sans-serif; display:grid; place-items:center; padding:2rem; }
+    main { width:100%; max-width:480px; }
+    h1 { font-size:1.4rem; font-weight:600; margin:0 0 .25rem; }
+    p.lead { color:var(--muted); margin:0 0 1.5rem; font-size:.9rem; }
+    label { display:block; font-size:.8rem; color:var(--muted); margin:1rem 0 .35rem; }
+    input, textarea {
+      width:100%; padding:.7rem .8rem; border-radius:8px; border:1px solid #2a2a30;
+      background:#111114; color:var(--fg); font:inherit; }
+    textarea { min-height:120px; resize:vertical; }
+    button { margin-top:1.25rem; width:100%; padding:.8rem; border:0; border-radius:8px;
+      background:var(--accent); color:#04210a; font-weight:600; font-size:.95rem; cursor:pointer; }
+    button:disabled { opacity:.5; cursor:wait; }
+    .field { display:flex; gap:.75rem; }
+    .field > div { flex:1; }
+    pre { margin-top:1.25rem; padding:.9rem; border-radius:8px; background:#111114;
+      border:1px solid #2a2a30; white-space:pre-wrap; word-break:break-word; font-size:.8rem; color:#c8e6b0; }
+    .samples { margin-top:1rem; display:flex; gap:.5rem; flex-wrap:wrap; }
+    .samples button { width:auto; padding:.4rem .7rem; background:#1B3A5B; color:var(--fg); font-size:.75rem; margin:0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Anfrage-Triage</h1>
+    <p class="lead">Sendet eine Testanfrage an den n8n-Webhook (Kapitel 25.5).</p>
+
+    <label for="webhook">Webhook-URL</label>
+    <input id="webhook" type="url" value="http://localhost:5678/webhook/anfrage-triage" />
+
+    <div class="field">
+      <div>
+        <label for="absender">Absender (E-Mail)</label>
+        <input id="absender" type="email" value="anna.keller@example.ch" />
+      </div>
+    </div>
+
+    <label for="betreff">Betreff</label>
+    <input id="betreff" type="text" value="Lizenz laeuft bald aus" />
+
+    <label for="text">Text</label>
+    <textarea id="text">Guten Tag, unsere Lizenz scheint demnaechst abzulaufen. Wie koennen wir verlaengern?</textarea>
+
+    <div class="samples">
+      <button type="button" data-sample="urgent">Dringende Stoerung</button>
+      <button type="button" data-sample="harmless">Harmlose Frage</button>
+      <button type="button" data-sample="foreign">Fremdsprachig</button>
+    </div>
+
+    <button id="send">An Webhook senden</button>
+    <pre id="out" hidden></pre>
+  </main>
+
+  <script>
+    // Drei vorbereitete Testfaelle (siehe Kapitel 25.5 / 25.9).
+    const SAMPLES = {
+      urgent: {
+        absender: "john.smith@example.com",
+        betreff: "Produktion steht still!",
+        text: "Our system is completely down since 10 minutes, production stopped. Please help urgently!"
+      },
+      harmless: {
+        absender: "anna.keller@example.ch",
+        betreff: "Frage zur Rechnung",
+        text: "Wo finde ich meine letzte Rechnung als PDF?"
+      },
+      foreign: {
+        absender: "marco.rossi@example.it",
+        betreff: "Domanda sul mio account",
+        text: "Buongiorno, come posso reimpostare la mia password? Grazie."
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    document.querySelectorAll(".samples button").forEach((b) => {
+      b.addEventListener("click", () => {
+        const s = SAMPLES[b.dataset.sample];
+        $("absender").value = s.absender;
+        $("betreff").value = s.betreff;
+        $("text").value = s.text;
+      });
+    });
+
+    $("send").addEventListener("click", async () => {
+      const btn = $("send");
+      const out = $("out");
+      btn.disabled = true;
+      out.hidden = false;
+      out.textContent = "Sende ...";
+      const payload = {
+        absender: $("absender").value,
+        betreff: $("betreff").value,
+        text: $("text").value
+      };
+      try {
+        const res = await fetch($("webhook").value, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const body = await res.text();
+        out.textContent = `HTTP ${res.status}\n\n${body}`;
+      } catch (err) {
+        out.textContent = "Fehler: " + err.message + "\n\n(Laeuft n8n? Ist der Webhook aktiv?)";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

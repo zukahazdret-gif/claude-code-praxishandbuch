@@ -1,0 +1,14 @@
+{
+  "name": "legacy-refactor-uebung",
+  "version": "1.0.0",
+  "description": "Uebungsprojekt zu Kapitel 26: Legacy-Code verstehen, mit charakterisierenden Tests absichern und sicher refaktorieren.",
+  "type": "commonjs",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}

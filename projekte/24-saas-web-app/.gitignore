@@ -1,0 +1,16 @@
+# Abhängigkeiten
+node_modules/
+
+# Lokale Datenbankdateien (SQLite liegt als Datei neben der App)
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+data/
+
+# Umgebung / Secrets
+.env
+
+# Logs / OS
+*.log
+.DS_Store

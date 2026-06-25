@@ -1,0 +1,4 @@
+# Abhaengigkeiten fuer das Daten-Dashboard (Kapitel 27)
+# Bewusst schlank gehalten. sqlite3 ist Teil der Python-Standardbibliothek.
+pandas>=2.0
+matplotlib>=3.7

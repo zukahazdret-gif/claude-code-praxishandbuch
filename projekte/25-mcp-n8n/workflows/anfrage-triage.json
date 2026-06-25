@@ -1,0 +1,194 @@
+{
+  "name": "Anfrage-Triage (Kapitel 25)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "anfrage-triage",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook (Anfrage rein)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-160, 300],
+      "webhookId": "anfrage-triage"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Eingangsfelder normalisieren + eindeutige Anfrage-ID fuer Idempotenz (Kapitel 25.9).\nconst b = $input.first().json.body || $input.first().json;\nconst absender = (b.absender || '').trim();\nconst betreff = (b.betreff || '').trim();\nconst text = (b.text || '').trim();\nif (!absender || !text) {\n  throw new Error('Pflichtfelder fehlen: absender und text');\n}\nconst raw = absender + '|' + betreff + '|' + text;\nlet hash = 0;\nfor (let i = 0; i < raw.length; i++) { hash = (hash * 31 + raw.charCodeAt(i)) | 0; }\nconst anfrageId = 'req_' + Math.abs(hash).toString(36);\nreturn [{ json: { anfrageId, absender, betreff, text } }];"
+      },
+      "id": "normalize",
+      "name": "Normalisieren + ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [60, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-api-key", "value": "={{ $env.ANTHROPIC_API_KEY }}" },
+            { "name": "anthropic-version", "value": "2023-06-01" },
+            { "name": "content-type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-haiku-4-5\",\n  \"max_tokens\": 200,\n  \"system\": \"Du bist ein Klassifikator fuer Kundenanfragen. Antworte AUSSCHLIESSLICH mit einem JSON-Objekt nach diesem Schema, ohne weiteren Text: { \\\"kategorie\\\": \\\"support|vertrieb|rechnung|sonstiges\\\", \\\"dringlichkeit\\\": \\\"hoch|mittel|niedrig\\\", \\\"sprache\\\": \\\"ISO-639-1 Code\\\" }\",\n  \"messages\": [\n    { \"role\": \"user\", \"content\": \"Betreff: {{ $json.betreff }}\\n\\nText: {{ $json.text }}\" },\n    { \"role\": \"assistant\", \"content\": \"{\" }\n  ]\n}",
+        "options": {
+          "response": { "response": { "neverError": false } },
+          "retry": { "retry": { "maxTries": 3, "waitBetweenTries": 2000 } }
+        }
+      },
+      "id": "classify",
+      "name": "Claude: Klassifizieren (guenstig)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [300, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// JSON aus der Klassifikation robust parsen.\n// Der Prompt nutzt Assistant-Prefill '{' -> wir setzen es wieder davor.\nconst prev = $('Normalisieren + ID').first().json;\nconst raw = ($json.content && $json.content[0] && $json.content[0].text) || '';\nlet parsed;\ntry {\n  parsed = JSON.parse('{' + raw.replace(/^\\{/, ''));\n} catch (e) {\n  parsed = { kategorie: 'sonstiges', dringlichkeit: 'mittel', sprache: 'de' };\n}\nreturn [{ json: { ...prev, klassifikation: parsed } }];"
+      },
+      "id": "parse-classification",
+      "name": "Klassifikation parsen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [540, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CONTEXT_API_URL || 'http://localhost:8787' }}/context",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"email\": \"{{ $json.absender }}\",\n  \"subject\": \"{{ $json.betreff }}\",\n  \"text\": \"{{ $json.text }}\"\n}",
+        "options": {
+          "retry": { "retry": { "maxTries": 3, "waitBetweenTries": 1500 } }
+        }
+      },
+      "id": "fetch-context",
+      "name": "Kontext holen (MCP/HTTP)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [780, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Kontext an den Datensatz anhaengen.\nconst prev = $('Klassifikation parsen').first().json;\nreturn [{ json: { ...prev, kontext: $json } }];"
+      },
+      "id": "merge-context",
+      "name": "Kontext zusammenfuehren",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1020, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-api-key", "value": "={{ $env.ANTHROPIC_API_KEY }}" },
+            { "name": "anthropic-version", "value": "2023-06-01" },
+            { "name": "content-type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 700,\n  \"system\": \"Du bist im Kundenservice. Formuliere einen freundlichen, praezisen Antwortentwurf in der Sprache des Kunden ({{ $json.klassifikation.sprache }}). Nutze nur den gegebenen Kontext. Kein automatischer Versand - dies ist ein Entwurf zur Freigabe.\",\n  \"messages\": [\n    { \"role\": \"user\", \"content\": \"Anfrage:\\nBetreff: {{ $json.betreff }}\\nText: {{ $json.text }}\\n\\nKontext (JSON): {{ JSON.stringify($json.kontext) }}\" }\n  ]\n}",
+        "options": {
+          "retry": { "retry": { "maxTries": 3, "waitBetweenTries": 2000 } }
+        }
+      },
+      "id": "draft",
+      "name": "Claude: Antwort entwerfen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1260, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Entwurf extrahieren + Protokollzeile (Kapitel 25.9 Protokollierung).\nconst prev = $('Kontext zusammenfuehren').first().json;\nconst entwurf = ($json.content && $json.content[0] && $json.content[0].text) || '(kein Entwurf)';\nconsole.log(JSON.stringify({\n  ts: new Date().toISOString(),\n  anfrageId: prev.anfrageId,\n  absender: prev.absender,\n  klassifikation: prev.klassifikation,\n  kundeBekannt: prev.kontext?.customer?.known\n}));\nreturn [{ json: { ...prev, entwurf } }];"
+      },
+      "id": "finalize",
+      "name": "Entwurf + Protokoll",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1500, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "version": 2 },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.klassifikation.dringlichkeit }}",
+              "rightValue": "hoch",
+              "operator": { "type": "string", "operation": "equals" }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-urgent",
+      "name": "Dringlichkeit hoch?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1740, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \":rotating_light: Dringende Anfrage {{ $json.anfrageId }} von {{ $json.absender }} ({{ $json.klassifikation.kategorie }}). Entwurf wartet auf Freigabe.\"\n}",
+        "options": {}
+      },
+      "id": "slack-alert",
+      "name": "Slack-Alarm (dringend)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1980, 180]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"anfrageId\": \"{{ $json.anfrageId }}\",\n  \"status\": \"entwurf_zur_freigabe\",\n  \"klassifikation\": {{ JSON.stringify($json.klassifikation) }},\n  \"entwurf\": {{ JSON.stringify($json.entwurf) }}\n}",
+        "options": {}
+      },
+      "id": "respond",
+      "name": "Antwort an Aufrufer",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1980, 380]
+    }
+  ],
+  "connections": {
+    "Webhook (Anfrage rein)": { "main": [[{ "node": "Normalisieren + ID", "type": "main", "index": 0 }]] },
+    "Normalisieren + ID": { "main": [[{ "node": "Claude: Klassifizieren (guenstig)", "type": "main", "index": 0 }]] },
+    "Claude: Klassifizieren (guenstig)": { "main": [[{ "node": "Klassifikation parsen", "type": "main", "index": 0 }]] },
+    "Klassifikation parsen": { "main": [[{ "node": "Kontext holen (MCP/HTTP)", "type": "main", "index": 0 }]] },
+    "Kontext holen (MCP/HTTP)": { "main": [[{ "node": "Kontext zusammenfuehren", "type": "main", "index": 0 }]] },
+    "Kontext zusammenfuehren": { "main": [[{ "node": "Claude: Antwort entwerfen", "type": "main", "index": 0 }]] },
+    "Claude: Antwort entwerfen": { "main": [[{ "node": "Entwurf + Protokoll", "type": "main", "index": 0 }]] },
+    "Entwurf + Protokoll": { "main": [[{ "node": "Dringlichkeit hoch?", "type": "main", "index": 0 }]] },
+    "Dringlichkeit hoch?": {
+      "main": [
+        [{ "node": "Slack-Alarm (dringend)", "type": "main", "index": 0 }],
+        [{ "node": "Antwort an Aufrufer", "type": "main", "index": 0 }]
+      ]
+    },
+    "Slack-Alarm (dringend)": { "main": [[{ "node": "Antwort an Aufrufer", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {},
+  "meta": { "templatecredsSetupCompleted": false }
+}

@@ -1,0 +1,15 @@
+bestellnummer;bestelldatum;produkt_id;produktname;menge;betrag_netto;status
+1025;01.03.2025;P-100;Kaffeebohnen Hausmischung 1kg;3;59.70;abgeschlossen
+1026;03.03.2025;P-106;Kaffeemuehle elektrisch;2;158.00;abgeschlossen
+1027;05.03.2025;P-101;Espresso Tassen 6er Set;1;24.90;abgeschlossen
+1028;08.03.2025;P-108;Geschenkbox Roesterei;1;29.50;abgeschlossen
+1029;10.03.2025;P-100;Kaffeebohnen Hausmischung 1kg;6;119.40;abgeschlossen
+1030;12.03.2025;P-104;Reinigungstabletten 10er;3;17,70;abgeschlossen
+1031;14.03.2025;P-107;Aeropress Kaffeebereiter;2;85.00;abgeschlossen
+1032;16.03.2025;P-103;Milchaufschaeumer manuell;1;15.90;storniert
+1033;18.03.2025;P-105;Thermobecher 0.4l;1;17.90;abgeschlossen
+1034;20.03.2025;P-102;Handfilter Karaffe;3;58,50;abgeschlossen
+1035;22.03.2025;P-100;Kaffeebohnen Hausmischung 1kg;2;39.80;abgeschlossen
+1036;25.03.2025;P-101;Espresso Tassen 6er Set;2;49.80;abgeschlossen
+1037;28.03.2025;P-106;Kaffeemuehle elektrisch;1;79.00;abgeschlossen
+1038;30.03.2025;P-100;Kaffeebohnen Hausmischung 1kg;4;79.60;abgeschlossen

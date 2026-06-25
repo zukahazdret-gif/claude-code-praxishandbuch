@@ -1,0 +1,9 @@
+# Abhaengigkeiten
+node_modules/
+
+# Secrets
+.env
+.env.*
+
+# Vom Audit-Hook erzeugtes Laufprotokoll (lokal, nicht committen)
+.claude/audit.log

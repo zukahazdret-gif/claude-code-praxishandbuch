@@ -1,0 +1,14 @@
+{
+  "name": "praxishandbuch-internal",
+  "owner": { "name": "Claude-Code-Praxishandbuch" },
+  "metadata": {
+    "description": "Interner Marketplace fuer das Kapitel-28-Agenten-Team."
+  },
+  "plugins": [
+    {
+      "name": "review-team",
+      "source": "./review-team-plugin",
+      "description": "Taegliche Code-Review, Changelog-Pflege und Abhaengigkeitspruefung als versioniertes Team."
+    }
+  ]
+}

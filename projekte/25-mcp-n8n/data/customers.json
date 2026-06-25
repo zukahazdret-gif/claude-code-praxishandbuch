@@ -1,0 +1,57 @@
+{
+  "customers": [
+    {
+      "email": "anna.keller@example.ch",
+      "name": "Anna Keller",
+      "company": "Keller Treuhand AG",
+      "plan": "Business",
+      "licenseValidUntil": "2026-09-30",
+      "openTickets": 1,
+      "language": "de"
+    },
+    {
+      "email": "marco.rossi@example.it",
+      "name": "Marco Rossi",
+      "company": "Rossi Logistica",
+      "plan": "Starter",
+      "licenseValidUntil": "2026-07-15",
+      "openTickets": 0,
+      "language": "it"
+    },
+    {
+      "email": "john.smith@example.com",
+      "name": "John Smith",
+      "company": "Smith Consulting",
+      "plan": "Enterprise",
+      "licenseValidUntil": "2027-01-31",
+      "openTickets": 3,
+      "language": "en"
+    }
+  ],
+  "knowledgeBase": [
+    {
+      "id": "kb-001",
+      "title": "Lizenz verlaengern",
+      "tags": ["rechnung", "vertrieb", "lizenz"],
+      "body": "Bestehende Lizenzen koennen jederzeit im Kundenportal unter 'Abonnement' verlaengert werden. Die Verlaengerung wird zum naechsten Abrechnungszeitraum aktiv."
+    },
+    {
+      "id": "kb-002",
+      "title": "Passwort zuruecksetzen",
+      "tags": ["support", "login"],
+      "body": "Ueber 'Passwort vergessen' auf der Login-Seite wird ein Reset-Link an die hinterlegte E-Mail-Adresse gesendet. Der Link ist 30 Minuten gueltig."
+    },
+    {
+      "id": "kb-003",
+      "title": "Rechnung herunterladen",
+      "tags": ["rechnung"],
+      "body": "Alle Rechnungen liegen als PDF im Kundenportal unter 'Belege'. Auf Wunsch versenden wir Kopien per E-Mail."
+    },
+    {
+      "id": "kb-004",
+      "title": "Stoerung melden",
+      "tags": ["support", "stoerung"],
+      "body": "Akute Stoerungen bitte mit Fehlerzeit und Screenshot melden. Der technische Support priorisiert Faelle mit Produktionsausfall."
+    }
+  ]
+}
