@@ -96,6 +96,26 @@ Verbesserungen an Code oder Vorlagen sind ausdrücklich willkommen – per Pull 
 
 ---
 
+## Eine Bitte
+
+Wenn dir das Buch geholfen hat: Schreib zwei Sätze als Bewertung.
+
+Dieses Buch erscheint im Selbstverlag. Es gibt keinen Verlag, der Werbung
+schaltet. Ob es gefunden wird, entscheidet fast nur, was Leser darüber
+schreiben — und dieses Repository hier wird davon mitgetragen.
+
+- [Taschenbuch bewerten](https://www.amazon.de/review/create-review?asin=B0H5114WXK)
+- [Kindle-Ausgabe bewerten](https://www.amazon.de/review/create-review?asin=B0H4NRMWC2)
+
+Auch Kritik hilft: Sie fließt in die nächste Auflage ein, und das Changelog hier
+wird ohnehin laufend nachgeführt.
+
+**Fehler im Buch gehören allerdings nicht in eine Rezension**, sondern in eine
+Meldung nach dem Muster oben — dort werden sie tatsächlich korrigiert.
+
+
+---
+
 ## Lizenz
 
 Der **Code** in diesem Repository steht unter der [MIT-Lizenz](LICENSE) – frei zum Lernen, Anpassen und Wiederverwenden. Die **Texte des Buches** sind davon nicht erfasst und bleiben urheberrechtlich geschützt.
