@@ -1,5 +1,7 @@
 # Claude Code – Das Praxishandbuch · Begleit-Repository
 
+**Deutsch** · [English](README.en.md)
+
 Willkommen im offiziellen **Begleit-Repository** zum Buch **„Claude Code – Das Praxishandbuch"** (Edition 2026).
 
 Dieses Repository ist die **lebende Werkbank** zum roten Faden des Buches: Hier liegt der vollständige, lauffähige Code aller fünf Praxisprojekte, alle Vorlagen zum Kopieren, eine gepflegte Befehlsreferenz und ein Changelog, das festhält, was sich bei Claude Code seit Drucklegung geändert hat.
