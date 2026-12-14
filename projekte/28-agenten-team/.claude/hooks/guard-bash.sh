@@ -5,7 +5,7 @@
 input=$(cat)
 cmd=$(echo "$input" | jq -r '.tool_input.command')
 
-if echo "$cmd" | grep -Eq 'git[[:space:]]+push.*--force|npm[[:space:]]+publish|rm[[:space:]]+-rf'; then
+if echo "$cmd" | grep -Eq 'git[[:space:]]+push.*--force|npm[[:space:]]+publish|rm[[:space:]]+-rf|Remove-Item.*-Recurse'; then
   echo "Policy-Verstoss: '$cmd' ist fuer das Agenten-Team gesperrt." >&2
   exit 2                                        # Exit 2 = Aktion blockieren
 fi

@@ -13,18 +13,21 @@
       "Bash(npm audit:*)"
     ],
     "deny": [
-      "Bash(git push:*)",
       "Bash(npm publish:*)",
       "Bash(npm install:*)",
-      "Bash(rm:*)"
+      "Bash(rm:*)",
+      "PowerShell(npm publish *)",
+      "PowerShell(npm install *)",
+      "PowerShell(Remove-Item *)"
     ]
   },
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Bash|PowerShell",
         "hooks": [
-          { "type": "command", "command": ".claude/hooks/guard-bash.sh" }
+          { "type": "command", "command": ".claude/hooks/guard-bash.sh",
+            "onFailure": "block" }
         ]
       }
     ],

@@ -106,7 +106,7 @@ python dashboard.py    # erzeugt dashboard.html
 | **27.4** Kennzahlen als einzeln pruefbare Funktionen | `metrics.py`: `monthly_revenue`, `top_products`, `return_rate` → `kennzahlen.json` |
 | **27.5** Statisches HTML-Dashboard, offline, kein CDN | `dashboard.py` → `dashboard.html` |
 | **27.6** Validieren (Querpruefung „Summe der Teile = Ganzes", Plausibilitaet) | `validate.py` (Exit-Code != 0 bei Verletzung) |
-| **27.7** Reproduzierbar mit einem Befehl; `/schedule`-tauglich | `run_pipeline.py` |
+| **27.7** Reproduzierbar mit einem Befehl; tauglich fuer eine geplante Aufgabe | `run_pipeline.py` |
 
 ### Absichtlich eingebaute Daten-Probleme (zum Nachvollziehen von 27.3)
 
@@ -122,11 +122,19 @@ etwas zu tun hat:
 
 ### Automatische Aktualisierung (27.7)
 
-Fuer einen festen Rhythmus innerhalb von Claude Code, z. B.:
+Fuer einen festen Rhythmus richtest du eine lokale geplante Aufgabe in der
+Desktop-App von Claude ein (Reiter „Code", Punkt „Scheduled"). Sie laeuft auf
+deinem Rechner, solange die App offen und der Rechner wach ist. `/schedule`
+passt hier nicht: Es legt seit Version 2.1.332 eine geplante Cloud-Aufgabe an
+(*cloud scheduled task*, frueher „Routine"). Die laeuft auf einem frischen Klon
+deines GitHub-Repositorys und sieht keine Dateien, die nur auf deinem Rechner
+liegen, etwa die erzeugte `data/shop.db`. Am einfachsten beschreibst du die
+Aufgabe in einer lokalen Sitzung der Desktop-App:
 
 ```text
-> /schedule Fuehre jeden Montag um 6 Uhr run_pipeline.py aus und
-  benachrichtige mich, wenn validate.py mit einem Fehler abbricht.
+> Lege eine lokale geplante Aufgabe an: Fuehre jeden Montag um 6 Uhr
+  run_pipeline.py aus und benachrichtige mich, wenn validate.py mit
+  einem Fehler abbricht.
 ```
 
 `run_pipeline.py` gibt im Fehlerfall der Validierung einen Exit-Code != 0

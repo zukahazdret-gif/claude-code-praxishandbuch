@@ -4,7 +4,7 @@
       "command": "npx",
       "args": ["-y", "@beispiel/mcp-server"],
       "env": {
-        "API_KEY": "<aus-umgebung-laden>"
+        "API_KEY": "${API_KEY}"
       }
     }
   }

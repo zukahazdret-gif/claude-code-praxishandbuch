@@ -39,7 +39,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": \"claude-haiku-4-5\",\n  \"max_tokens\": 200,\n  \"system\": \"Du bist ein Klassifikator fuer Kundenanfragen. Antworte AUSSCHLIESSLICH mit einem JSON-Objekt nach diesem Schema, ohne weiteren Text: { \\\"kategorie\\\": \\\"support|vertrieb|rechnung|sonstiges\\\", \\\"dringlichkeit\\\": \\\"hoch|mittel|niedrig\\\", \\\"sprache\\\": \\\"ISO-639-1 Code\\\" }\",\n  \"messages\": [\n    { \"role\": \"user\", \"content\": \"Betreff: {{ $json.betreff }}\\n\\nText: {{ $json.text }}\" },\n    { \"role\": \"assistant\", \"content\": \"{\" }\n  ]\n}",
+        "jsonBody": "={\n  \"model\": \"claude-haiku-5-5\",\n  \"max_tokens\": 1024,\n  \"system\": \"Du bist ein Klassifikator fuer Kundenanfragen. Ordne jede Anfrage einer Kategorie und einer Dringlichkeit zu und bestimme ihre Sprache.\",\n  \"output_config\": {\n    \"effort\": \"low\",\n    \"format\": { \"type\": \"json_schema\", \"schema\": {\"type\": \"object\", \"properties\": {\"kategorie\": {\"type\": \"string\", \"enum\": [\"support\", \"vertrieb\", \"rechnung\", \"sonstiges\"]}, \"dringlichkeit\": {\"type\": \"string\", \"enum\": [\"hoch\", \"mittel\", \"niedrig\"]}, \"sprache\": {\"type\": \"string\", \"description\": \"ISO-639-1 Code, z. B. de oder en\"}}, \"required\": [\"kategorie\", \"dringlichkeit\", \"sprache\"], \"additionalProperties\": false} }\n  },\n  \"messages\": [\n    { \"role\": \"user\", \"content\": \"Betreff: {{ $json.betreff }}\\n\\nText: {{ $json.text }}\" }\n  ]\n}",
         "options": {
           "response": { "response": { "neverError": false } },
           "retry": { "retry": { "maxTries": 3, "waitBetweenTries": 2000 } }
@@ -53,7 +53,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// JSON aus der Klassifikation robust parsen.\n// Der Prompt nutzt Assistant-Prefill '{' -> wir setzen es wieder davor.\nconst prev = $('Normalisieren + ID').first().json;\nconst raw = ($json.content && $json.content[0] && $json.content[0].text) || '';\nlet parsed;\ntry {\n  parsed = JSON.parse('{' + raw.replace(/^\\{/, ''));\n} catch (e) {\n  parsed = { kategorie: 'sonstiges', dringlichkeit: 'mittel', sprache: 'de' };\n}\nreturn [{ json: { ...prev, klassifikation: parsed } }];"
+        "jsCode": "// JSON aus der Klassifikation lesen.\n// Seit Haiku 5.5 erzwingt output_config.format das Schema (Assistant-Prefill liefert dort Fehler 400).\n// Die Antwort kann vor dem Text einen Denk-Block enthalten, deshalb den Text-Block suchen.\nconst prev = $('Normalisieren + ID').first().json;\nconst block = ($json.content || []).find(b => b.type === 'text');\nlet parsed;\ntry {\n  parsed = JSON.parse(block ? block.text : '');\n} catch (e) {\n  parsed = { kategorie: 'sonstiges', dringlichkeit: 'mittel', sprache: 'de' };\n}\nreturn [{ json: { ...prev, klassifikation: parsed } }];"
       },
       "id": "parse-classification",
       "name": "Klassifikation parsen",
@@ -102,7 +102,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 700,\n  \"system\": \"Du bist im Kundenservice. Formuliere einen freundlichen, praezisen Antwortentwurf in der Sprache des Kunden ({{ $json.klassifikation.sprache }}). Nutze nur den gegebenen Kontext. Kein automatischer Versand - dies ist ein Entwurf zur Freigabe.\",\n  \"messages\": [\n    { \"role\": \"user\", \"content\": \"Anfrage:\\nBetreff: {{ $json.betreff }}\\nText: {{ $json.text }}\\n\\nKontext (JSON): {{ JSON.stringify($json.kontext) }}\" }\n  ]\n}",
+        "jsonBody": "={\n  \"model\": \"claude-sonnet-5-5\",\n  \"max_tokens\": 2048,\n  \"output_config\": { \"effort\": \"low\" },\n  \"system\": \"Du bist im Kundenservice. Formuliere einen freundlichen, praezisen Antwortentwurf in der Sprache des Kunden ({{ $json.klassifikation.sprache }}). Nutze nur den gegebenen Kontext. Kein automatischer Versand - dies ist ein Entwurf zur Freigabe.\",\n  \"messages\": [\n    { \"role\": \"user\", \"content\": \"Anfrage:\\nBetreff: {{ $json.betreff }}\\nText: {{ $json.text }}\\n\\nKontext (JSON): {{ JSON.stringify($json.kontext) }}\" }\n  ]\n}",
         "options": {
           "retry": { "retry": { "maxTries": 3, "waitBetweenTries": 2000 } }
         }
@@ -115,7 +115,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Entwurf extrahieren + Protokollzeile (Kapitel 25.9 Protokollierung).\nconst prev = $('Kontext zusammenfuehren').first().json;\nconst entwurf = ($json.content && $json.content[0] && $json.content[0].text) || '(kein Entwurf)';\nconsole.log(JSON.stringify({\n  ts: new Date().toISOString(),\n  anfrageId: prev.anfrageId,\n  absender: prev.absender,\n  klassifikation: prev.klassifikation,\n  kundeBekannt: prev.kontext?.customer?.known\n}));\nreturn [{ json: { ...prev, entwurf } }];"
+        "jsCode": "// Entwurf extrahieren + Protokollzeile (Kapitel 25.9 Protokollierung).\nconst prev = $('Kontext zusammenfuehren').first().json;\nconst textBlock = ($json.content || []).find(b => b.type === 'text');\nconst entwurf = (textBlock && textBlock.text) || '(kein Entwurf)';\nconsole.log(JSON.stringify({\n  ts: new Date().toISOString(),\n  anfrageId: prev.anfrageId,\n  absender: prev.absender,\n  klassifikation: prev.klassifikation,\n  kundeBekannt: prev.kontext?.customer?.known\n}));\nreturn [{ json: { ...prev, entwurf } }];"
       },
       "id": "finalize",
       "name": "Entwurf + Protokoll",

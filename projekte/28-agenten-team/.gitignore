@@ -7,3 +7,6 @@ node_modules/
 
 # Vom Audit-Hook erzeugtes Laufprotokoll (lokal, nicht committen)
 .claude/audit.log
+
+# Persoenliche Einstellungen (Kopie von settings.local.json.example, nicht committen)
+.claude/settings.local.json

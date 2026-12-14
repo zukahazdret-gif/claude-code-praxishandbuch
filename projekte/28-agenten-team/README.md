@@ -33,15 +33,16 @@ Das Team verbindet die vier Bausteine aus den Teilen V und VI:
 │   ├── skills/
 │   │   └── daily-review/SKILL.md  # das Drehbuch, ruft die Subagents auf
 │   ├── hooks/
-│   │   ├── guard-bash.sh          # harte Sperre (Exit 2) für push --force / publish / rm -rf
+│   │   ├── guard-bash.sh          # harte Sperre (Exit 2) für push --force / publish / rm -rf / Remove-Item -Recurse
 │   │   └── audit.sh               # Audit-Log nach jedem Edit/Write
-│   └── settings.json              # Hooks + Permissions (allow/deny)
+│   ├── settings.json              # Hooks + Permissions (allow/deny)
+│   └── settings.local.json.example # Vorlage: git push nur auf deinem Rechner sperren
 ├── demo-project/                  # kleines Zielprojekt zum Ausprobieren
 │   ├── package.json
 │   ├── CHANGELOG.md
 │   └── src/{index.js, cart.js}
 ├── review-team-plugin/            # alles als versioniertes Plugin gebündelt
-│   ├── plugin.json
+│   ├── .claude-plugin/plugin.json # Manifest: Name, Version, Beschreibung
 │   ├── agents/  skills/  hooks/(+ hooks.json)
 └── .claude-plugin/marketplace.json # interner Marketplace
 ```
@@ -50,9 +51,14 @@ Das Team verbindet die vier Bausteine aus den Teilen V und VI:
 
 ## Voraussetzungen
 
-- **Claude Code** installiert (`npm i -g @anthropic-ai/claude-code`).
+- **Claude Code** installiert, am besten über den nativen Installer (Kapitel 3):
+  `curl -fsSL https://claude.ai/install.sh | bash` (macOS, Linux, WSL) oder
+  `irm https://claude.ai/install.ps1 | iex` (Windows PowerShell).
 - **git**, **node** und für die Hooks **bash** + **jq** im PATH
   (unter Windows liefert Git Bash beides; `jq` ggf. nachinstallieren).
+- Der Guard-Hook ist mit `"onFailure": "block"` eingetragen. Fehlt bash, startet
+  das Skript nicht, und Claude Code sperrt jeden Shell-Befehl. Fehlt `jq`, findet
+  das Skript keinen Befehl und sperrt nichts. Prüfe deshalb vorher `jq --version`.
 - Auf Unix/macOS die Hooks ausführbar machen:
   `chmod +x .claude/hooks/*.sh`
 
@@ -68,8 +74,8 @@ cd 28-agenten-team
 claude
 
 # 2. Team prüfen
-> /agents      # zeigt daily-reviewer, changelog-writer, dep-auditor
-> /hooks       # zeigt PreToolUse(Bash) und PostToolUse(Edit|Write)
+> @            # die Auswahl zeigt daily-reviewer, changelog-writer, dep-auditor
+> /hooks       # zeigt PreToolUse(Bash|PowerShell) und PostToolUse(Edit|Write)
 ```
 
 Änderungen an `.claude/settings.json` greifen per Hot-Reload, ein Neustart
@@ -83,7 +89,10 @@ ist nicht nötig.
 Drei Spezialisten statt eines Allrounders. Der **Reviewer hat keine
 Schreibrechte** (`tools: Read, Grep, Glob, Bash`), der **changelog-writer**
 berührt nur `CHANGELOG.md` (`tools: Read, Edit`), der **dep-auditor** darf
-prüfen, aber nichts installieren. Verwalten: `> /agents`.
+prüfen, aber nichts installieren. Den Assistenten hinter `/agents` gibt es
+seit Version 2.1.198 nicht mehr: Du bearbeitest die Dateien in
+`.claude/agents/` direkt oder bittest Claude darum. Subagents laufen im
+Hintergrund, `/tasks` listet die laufenden und die erledigten.
 
 ### Schritt 2 – Skill (28.3)
 Der Ablauf steht einmal in `daily-review/SKILL.md` und ruft die Subagents
@@ -98,9 +107,19 @@ und committet nicht eigenmächtig.
 
 ### Schritt 3 – Hooks (28.4)
 - `audit.sh` protokolliert jeden Edit/Write nach `.claude/audit.log`.
-- `guard-bash.sh` blockiert `git push --force`, `npm publish` und `rm -rf`
-  hart über **Exit-Code 2** – die Begründung fließt an Claude zurück.
-- Zusätzlich erzwingt `settings.json` dieselben Grenzen über `permissions.deny`.
+- `guard-bash.sh` blockiert `git push --force`, `npm publish`, `rm -rf` und
+  `Remove-Item -Recurse` hart über **Exit-Code 2**. Die Begründung fließt an
+  Claude zurück.
+- Der Matcher `Bash|PowerShell` erfasst auch das PowerShell-Werkzeug, mit dem
+  Claude Code unter Windows Befehle ausführt. Mit `"onFailure": "block"` bleibt
+  der Befehl auch dann gesperrt, wenn das Skript nicht startet oder abstürzt.
+- Zusätzlich sperrt `settings.json` über `permissions.deny` die Befehle
+  `npm publish`, `npm install` und `rm` (unter PowerShell `Remove-Item`).
+- Den gewöhnlichen `git push` sperrt die gemeinsame `settings.json` bewusst nicht,
+  weil die Regel dort auch den geplanten Cloud-Lauf aus Schritt 4 am Pushen auf
+  seinen `claude/`-Branch hindern würde: Soll das Team auf deinem Rechner nicht
+  pushen, kopierst du `.claude/settings.local.json.example` nach
+  `.claude/settings.local.json`.
 
 Test der harten Sperre (soll abgelehnt werden):
 
@@ -110,15 +129,27 @@ Test der harten Sperre (soll abgelehnt werden):
 
 ### Schritt 4 – Orchestrierung (28.5)
 ```text
-> /goal Halte main jeden Werktag review-fertig: Änderungen prüfen,
-  Changelog unter "Unreleased" aktuell halten, auffällige Abhängigkeiten
-  melden. Riskante Aktionen legst du mir vor.
+> /goal Der heutige Stand von main ist review-fertig: /daily-review
+  ist durchgelaufen, CHANGELOG.md führt unter "Unreleased" jede
+  nutzerrelevante Änderung, und kein [BLOCKER] ist offen.
 
-> /schedule   # tägliche Review jeden Werktagmorgen planen
+> /schedule   # geplante Cloud-Aufgabe: tägliche Review jeden Werktagmorgen
 > /loop       # offene Befunde auf einem Intervall abarbeiten
 ```
 
 `/goal` = Sollzustand, `/schedule` = fester Termin, `/loop` = Wiederholung.
+
+- `/goal` gilt für die laufende Sitzung. Nach jedem Schritt prüft ein kleines,
+  schnelles Modell, ob die Bedingung erfüllt ist. Formuliere deshalb einen
+  Endzustand, der sich im Gespräch nachprüfen lässt.
+- `/loop` läuft nur, solange die Sitzung offen ist, und endet spätestens nach
+  30 Tagen.
+- `/schedule` legt seit Version 2.1.332 eine geplante Cloud-Aufgabe an
+  (*cloud scheduled task*, früher „Routine"). Sie läuft in der Cloud von
+  Anthropic auf einem frischen Klon deines GitHub-Repositorys, höchstens einmal
+  pro Stunde, und sieht keine lokalen Dateien. Subagents, Skill und Hooks müssen
+  deshalb unter `.claude/` eingecheckt sein. Änderungen pusht Claude dort auf
+  einen Branch mit dem Präfix `claude/`.
 
 ### Schritt 5 – Als Plugin verteilen (28.6)
 ```text
@@ -127,8 +158,14 @@ Test der harten Sperre (soll abgelehnt werden):
 > /plugin install review-team@praxishandbuch-internal
 ```
 
-Das Plugin trägt eine **Version** (`plugin.json` → `1.0.0`): Verbesserung
-an einer Stelle, Version anheben, alle ziehen nach.
+Das Plugin trägt eine **Version** (`.claude-plugin/plugin.json` → `1.0.0`):
+Verbesserung an einer Stelle, Version anheben, alle ziehen nach. Das Manifest
+liegt im Unterordner `.claude-plugin/`, alle anderen Ordner bleiben auf der
+obersten Ebene des Plugins. Vor dem Verteilen prüfst du den Aufbau:
+
+```bash
+claude plugin validate ./review-team-plugin
+```
 
 ---
 

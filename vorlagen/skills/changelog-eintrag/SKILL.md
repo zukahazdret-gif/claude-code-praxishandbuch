@@ -4,8 +4,8 @@ description: >
   Erstellt einen sauberen Changelog-Eintrag aus den letzten Git-Commits.
   Nutze diese Skill, wenn der Nutzer einen Release vorbereitet oder
   "Changelog" bzw. "Release-Notes" erwähnt.
-allowed-tools: Read, Edit, Bash(git log:*)
-model: claude-sonnet-4-6
+allowed-tools: Read, Edit, Bash(git log *)
+model: claude-sonnet-5-5
 ---
 
 # Changelog-Eintrag erstellen

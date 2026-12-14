@@ -92,11 +92,14 @@ Webhook-URL prüfen und eine der drei Beispielanfragen senden:
 
 ## Modellwahl (Kapitel 25.6 / 25.11)
 
-- Klassifikation: **`claude-haiku-4-5`** – klein, schnell, günstig.
-- Entwurf: **`claude-sonnet-4-6`** – mehr Leistung nur dort, wo sie sich lohnt.
+- Klassifikation: **`claude-haiku-5-5`** – klein, schnell, günstig (Stand Dezember 2026).
+- Entwurf: **`claude-sonnet-5-5`** – mehr Leistung nur dort, wo sie sich lohnt.
 
-Die strukturierte JSON-Ausgabe wird per Assistant-Prefill (`{`) und striktem
-System-Prompt erzwungen; der Parse-Schritt fängt Ausreißer ab.
+Die strukturierte JSON-Ausgabe erzwingt `output_config.format` mit einem JSON-Schema.
+Der frühere Trick mit einem vorbefüllten Assistant-Turn (`{`) liefert seit den
+5er-Modellen Fehler 400. Beide Aufrufe laufen mit `effort: "low"`, weil die Aufgaben
+einfach sind. Der Parse-Schritt sucht den Text-Block (davor kann ein Denk-Block stehen)
+und fängt Ausreißer weiter ab.
 
 ## Härtung (Kapitel 25.9)
 

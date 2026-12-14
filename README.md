@@ -7,7 +7,8 @@ Willkommen im offiziellen **Begleit-Repository** zum Buch **„Claude Code – D
 Dieses Repository ist die **lebende Werkbank** zum roten Faden des Buches: Hier liegt der vollständige, lauffähige Code aller fünf Praxisprojekte, alle Vorlagen zum Kopieren, eine gepflegte Befehlsreferenz und ein Changelog, das festhält, was sich bei Claude Code seit Drucklegung geändert hat.
 
 > 📘 **Das Buch auf Amazon**
-> - Praxishandbuch (Taschenbuch): https://www.amazon.de/dp/B0H5114WXK
+> - Praxishandbuch (Taschenbuch, 2. Auflage): https://www.amazon.de/dp/B0HQZR3TPM
+> - Praxishandbuch (Taschenbuch, 1. Auflage): https://www.amazon.de/dp/B0H5114WXK
 > - Praxishandbuch (Kindle): https://www.amazon.de/dp/B0H4NRMWC2
 > - Schnell gelöst (Begleitausgabe): https://www.amazon.de/dp/B0H4NRGLVN
 
@@ -76,7 +77,7 @@ Der Code liegt **Schritt für Schritt** vor (nicht nur als fertiger Endstand): S
 ## Vorlagen & Referenz
 
 - **[vorlagen/](vorlagen/)** – sofort einsetzbare Bausteine aus Anhang B: eine `SKILL.md`, ein Hook-Eintrag für die `settings.json`, eine MCP-Konfiguration und eine schlanke `CLAUDE.md`. Kopieren, Platzhalter ersetzen, loslegen.
-- **[referenz/befehlsreferenz.md](referenz/befehlsreferenz.md)** – die gruppierte Übersicht aller Slash-Befehle aus Anhang A. **Maßgeblich bleibt immer `/help` in deiner Version** – diese Referenz hält den Stand 2026 fest.
+- **[referenz/befehlsreferenz.md](referenz/befehlsreferenz.md)** – die gruppierte Übersicht aller Slash-Befehle aus Anhang A. **Maßgeblich bleibt immer `/help` in deiner Version** – diese Referenz hält den Stand vom 14.12.2026 fest.
 
 ---
 
@@ -106,7 +107,8 @@ Dieses Buch erscheint im Selbstverlag. Es gibt keinen Verlag, der Werbung
 schaltet. Ob es gefunden wird, entscheidet fast nur, was Leser darüber
 schreiben — und dieses Repository hier wird davon mitgetragen.
 
-- [Taschenbuch bewerten](https://www.amazon.de/review/create-review?asin=B0H5114WXK)
+- [Taschenbuch der 2. Auflage bewerten](https://www.amazon.de/review/create-review?asin=B0HQZR3TPM)
+- [Taschenbuch der 1. Auflage bewerten](https://www.amazon.de/review/create-review?asin=B0H5114WXK)
 - [Kindle-Ausgabe bewerten](https://www.amazon.de/review/create-review?asin=B0H4NRMWC2)
 
 Auch Kritik hilft: Sie fließt in die nächste Auflage ein, und das Changelog hier
@@ -122,4 +124,4 @@ Meldung nach dem Muster oben — dort werden sie tatsächlich korrigiert.
 
 Der **Code** in diesem Repository steht unter der [MIT-Lizenz](LICENSE) – frei zum Lernen, Anpassen und Wiederverwenden. Die **Texte des Buches** sind davon nicht erfasst und bleiben urheberrechtlich geschützt.
 
-*Stand: Claude Code / Modellfamilie Claude 4.x (Opus 4.8, Sonnet 4.6, Haiku 4.5), 2026.*
+*Stand: 14.12.2026, Claude Code 2.1.346, Modelle Opus 5.5, Sonnet 5.5, Haiku 5.5 und Fable 5.2.*

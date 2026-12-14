@@ -2,7 +2,7 @@
 
 [Deutsch](README.md) · **English**
 
-Welcome to the official companion repository for **Claude Code: The Practitioner's Handbook** (2026 edition).
+Welcome to the official companion repository for the **Claude Code Practitioner** series (2026 editions).
 
 This repository is the book's maintained workbench: runnable project code, reusable templates, a command reference, and a changelog for material that may change after printing.
 
@@ -22,16 +22,18 @@ Claude Code changes quickly. A printed handbook therefore needs a maintained ref
 
 ## English-edition map
 
-The repository was created for the longer German handbook, so its directory numbers follow that edition. The English Volume 1 uses two of those projects under different chapter numbers:
+The repository was created for the longer German handbook, so its directory numbers follow that edition. The English volumes map to these projects:
 
 | English edition | Repository directory | What you build |
 |---|---|---|
 | Chapter 13 | [`projekte/24-saas-web-app/`](projekte/24-saas-web-app/) | A SaaS web application from an empty repository |
 | Chapter 14 | [`projekte/26-legacy-refactor/`](projekte/26-legacy-refactor/) | A legacy codebase brought under test and refactored safely |
+| Volume 2, Chapter 10 | [`projekte/25-mcp-n8n/`](projekte/25-mcp-n8n/) | An MCP + n8n inquiry-triage pipeline with human approval |
+| Volume 2, Chapter 12 | [`projekte/28-agenten-team/`](projekte/28-agenten-team/) | A governed review, changelog, and dependency-audit agent team |
 | Appendix A | [`referenz/befehlsreferenz.md`](referenz/befehlsreferenz.md) | Maintained Claude Code command reference |
 | Appendix E | [`CHANGELOG.md`](CHANGELOG.md) | Corrections and version-sensitive updates |
 
-The remaining project and template directories belong to material covered by the German edition or later volumes. They are useful extras, but they are not required for English Volume 1.
+The remaining project and template directories belong to material covered by the German edition or later volumes. They are useful extras but are not required for these English projects.
 
 ## Repository structure
 

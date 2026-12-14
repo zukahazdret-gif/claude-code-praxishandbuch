@@ -66,7 +66,10 @@ Lass zuerst `npm test` laufen. Erst wenn alle 18 Tests grün sind, geht es los.
 Ein charakterisierender Test, der rot startet, beschreibt kein echtes Verhalten.
 
 ### Schritt 1 – Verstehen (Plan-Modus, Kapitel 9)
-Starte Claude Code und bleibe schreibgeschützt im Plan-Modus:
+Starte Claude Code und bleibe schreibgeschützt im Plan-Modus. Neue Sitzungen
+starten seit Version 2.1.284 im Auto-Modus. In den Plan-Modus wechselst du mit
+Shift+Tab, mit `/plan` vor deinem Auftrag oder gleich beim Start mit
+`claude --permission-mode plan`:
 
 > „Wir arbeiten im Plan-Modus, du änderst nichts. Erkläre mir die Funktion
 > `calculateOrderTotal()` in `src/legacy/pricing.js`: Welche Eingaben erwartet
@@ -97,7 +100,10 @@ Beispiel-Aufträge, jeweils einzeln:
 
 Bleiben die Tests grün → nächster Schritt (Steuer extrahieren, Versand extrahieren,
 magische Zahlen zu Konstanten, …). Werden sie rot → mit **Rewind** (Kapitel 9) auf den
-letzten grünen Stand zurück und kleiner ansetzen.
+letzten grünen Stand zurück und kleiner ansetzen. Rewind löst du selbst aus: mit
+`/rewind` oder zweimal Esc bei leerer Eingabe, dann „Restore code". Zurück kommt nur,
+was Claude über seine Datei-Werkzeuge geändert hat. Änderungen durch Shell-Befehle
+wie `sed -i` bleiben stehen.
 
 > **Regel:** Refactoring hält das Verhalten konstant. Die Macken (fehlendes `qty` → 1,
 > negativer Betrag bei Gutschein > 100 %, keine Steuer bei unbekanntem Land) bleiben
@@ -111,6 +117,11 @@ Lass einen `code-reviewer`-Subagenten (Kapitel 17) und die gestuften Reviews lau
 /code-review high
 /security-review
 ```
+
+Seit Version 2.1.328 meldet `/code-review` nur noch Fehler und Verstöße gegen deine
+`CLAUDE.md`, fürs Aufräumen ist `/simplify` zuständig. `/security-review` vergleicht
+deinen Branch mit dem Standard-Branch von `origin` und braucht deshalb ein Remote mit
+diesem Namen.
 
 Der Reviewer findet und begründet, **du** entscheidest. Nach jeder daraus folgenden
 Änderung müssen die Tests wieder grün sein.

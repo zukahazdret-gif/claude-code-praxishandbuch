@@ -2,7 +2,8 @@
 
 Einfache Plausibilitaetsregeln als automatisches Fruehwarnsystem. Bricht mit
 klarer Fehlermeldung ab, sobald eine Regel verletzt ist (Exit-Code != 0),
-damit eine geplante Ausfuehrung (z. B. /schedule) Alarm schlagen kann.
+damit eine geplante Ausfuehrung (z. B. eine lokale geplante Aufgabe in der
+Desktop-App) Alarm schlagen kann.
 
 Regeln:
 - Gesamtumsatz muss exakt der Summe der Einzelmonate entsprehen
